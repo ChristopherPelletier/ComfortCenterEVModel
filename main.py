@@ -5,6 +5,8 @@ import matplotlib.pyplot as plt
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Global Variables
+# This is used as a more lenient zero since arithmetic with non-terminating numbers sometimes give results
+# that should be zero but are actually 1E-15 for example.
 tolerance = 1e-9
 
 # Source: https://www.fredericton.ca/resident-services/parking/electric-vehicle-charging-stations
