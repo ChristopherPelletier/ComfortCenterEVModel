@@ -24,6 +24,7 @@ hoursInADay = 24
 # ----------------------------------------------------------------------------------------------------------------------
 # Classes
 
+# This class is used to define an electric vehicle with V2L capabilities
 class EV:
     def __init__(self, make, model, capacity, currentSOC, minSOC, dischargeRate, arrivalTime, departureTime):
         self.make = make
@@ -39,35 +40,40 @@ class EV:
         self.departureTime = departureTime  # (0-23)
         self.validState = True
 
+    # this changes the variable valid state to indicate whether a given EV is done with charging for the day.
     def signalDoneCharging(self):
         self.validState = False
-
+    #This method takes in the current time and returns true if the EV is available at that time and is in a
+    #valid state. False otherwise
     def isAvailable(self, currentTime):
         validTime = (currentTime >= self.arrivalTime) and (currentTime < self.departureTime)
         validState = self.validState
         return validState and validTime
-
+    # This method takes in how much to discharge and will update the relevent variables: current charge and curent SOC
+    # accordingly
     def decrementSocByDischarge(self, dischargedKWH):
         self.currentCharge -= dischargedKWH
         self.currentSOC = self.currentCharge / self.capacity * 100
         if self.currentSOC < self.minSoc:
             raise SystemExit("Took too much power from your EV Owner, Not COOL!")
-
+    #Simple toString method
     def __str__(self):
         return f"{self.make} {self.model} | Current SOC: {self.currentSOC}"
 
-
+# This class is used to define a diesel generator
 class DieselGenerator:
     def __init__(self, maxPower, fuelConsumption):
         self.maxPower = maxPower  # in kW
         self.fuelConsumption = fuelConsumption  # in liters per hour per usage bracket
         self.fuelConsumed = 0
-
+    # This method takes in the amount of power drawn and the current time and updates its total fuel consumption and
+    # also records the diesel load and remaining load
     def generate(self, powerDraw, currentHour):
         self.updateFuelConsumption(powerDraw)
         dieselLoad[currentHour] = powerDraw
         remainingLoad[currentHour] = remainingLoad[currentHour] - dieselLoad[currentHour]
-
+    # this method takes in the power draw and updates the amount of fuel consumed for the generator
+    # by first determining which usage category the power draw falls in.
     def updateFuelConsumption(self, powerDraw):
         percentUsage = powerDraw / self.maxPower
         if percentUsage <= 0.25:
@@ -127,12 +133,14 @@ evLoad = np.zeros(hoursInADay)
 # ----------------------------------------------------------------------------------------------------------------------
 # Helper Methods
 
+# This method calculates the cost of diesel fuel given how much fuel has been consumed
 def calculateDieselFuelCost(fuelConsumed): return fuelConsumed * dieselPrice
 
-
+# This method calculates the cost of electricity given how much electricity has been consumed
 def calculatePowerCost(powerDischarged): return powerDischarged * EVChargingPrice
 
 
+# This method leverages the isAvaiable method to return a list of available EVs at a given time.
 def getAvailableEVs(EVFleet, currentTime):
     availableEVList = []
     for x in EVFleet:
